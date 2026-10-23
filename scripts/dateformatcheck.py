@@ -59,3 +59,6 @@ print(pd.DataFrame({
     "reported":        df.loc[rep_mask, "Reported Date"],
     "discovered_raw":  df.loc[rep_mask, "Discovered Date and Time"],
 }).to_string(index=False))
+
+c = df["Nearest Populated Centre"]
+print(ascii(c[c.str.contains(r"[^\x00-\x7F]", na=False)].iloc[0]))
