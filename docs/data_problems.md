@@ -1,64 +1,148 @@
-# Data problems — pipeline incidents CSV
+# Data problems — CER pipeline incidents
 
-Source: `data/raw/pipeline-incidents-comprehensive-data.csv`
-Shape: 2,034 rows × 102 columns
-Encoding: latin-1 required — UTF-8 raised a decode error during load. Importer must declare `encoding="latin-1"`.
-Profiled by: `scripts/profile_incidents.py` (output above), plus `scripts/dateformatcheck.py` for timezone diagnostics.
+**Source:** `data/raw/pipeline-incidents-comprehensive-data.csv` (CER "Pipeline Incident Data", comprehensive file)
+**Shape:** 2,034 rows × 102 columns
+**Encoding:** UTF-8 raised a decode error; `latin-1` loads. Accented place names verified (e.g. Nédélec, Saint-André-Est). The importer must declare encoding="latin-1".
+**Reproduce:** `python scripts/profile_incidents.py > docs/profile_output.txt` · timezone diagnostics in `scripts/dateformatcheck.py`
 
----
+**Actions:** **fix** = normalised automatically · **flag** = row loads with a quality flag · **reject** = row not loaded, goes to the rejects table.
+No real row needs rejecting today. The rules that would reject future bad rows are listed under "Checks that passed".
 
-## Real problems
+## Summary: what the importer must handle
 
-| # | Column(s) | Problem | Evidence | Rule | Action |
-|---|-----------|---------|----------|------|--------|
-| 1 | Approximate Volume Released (m3) | Numeric field mixes numbers with text markers | 594 numeric, 252 "Not Provided", 1,188 "Not Applicable" | Store a numeric volume or NULL, plus a separate status so the marker isn't lost | fix |
-| 2 | Approximate Volume vs Release Type | Release occurred but volume is "Not Provided" | 252 rows: 244 Gas, 2 Liquid, 6 Miscellaneous. Examples: INC2007-097, INC2008-119, INC2008-120 | Release Type other than "Not Applicable" must have a numeric volume, or an explicit `volume_status = not_provided` | flag |
-| 3 | Province, Country | Record outside Canada | **Same row**: INC2026-062 — Province "Maine", Country "United States" | Province must be in the allowed list, or the country must be handled explicitly (reject, or route to a separate non-Canadian table) | flag |
-| 4 | Land Use, Population Density | Unknown values from historical migration | 718 and 580 rows. Examples: INC2007-097, INC2008-115, INC2008-119 | Treat as NULL plus a `legacy_unknown` flag — do not coerce into a real land-use category | fix |
-| 5 | Investigation Type | Category labelled as an error | 780 rows "Inactive Investigation Level in Error". Crosstab vs Emergency Level is a perfect 1:1 with "Not Emergency" | Do not rely on this column for meaningful classification; map to canonical categories or exclude | flag |
-| 6 | Occurrence Date and Time | Missing key timestamp | 505 blank (~25%). Examples: INC2017-039, INC2017-099, INC2017-100. Discovered blank in 4 rows | Allow NULL and flag; use Reported Date as fallback for age calculations | flag |
-| 7 | Conditions that resulted in… / Population Density | Inconsistent labels | "Over Pressure" (174) vs "Overpressure - Maximum Operating Pressure" (26) vs "Overpressure - Self-Imposed Pressure Restriction" (8). "within 200 m…" labels are inconsistently lowercased. One label is truncated: `…storage area` (missing closing paren) | Map to a canonical list; reject unknown labels at import | fix |
-| 8 | Kilometre post, Pipeline outside diameter (NPS), Design wall thickness (mm) | Numeric-looking columns that are partly text | KM post 876 non-blank / 382 numeric (e.g. "Mainline Valve + Offset (km)", "Legal Subdivision", "KP 0"). NPS 1,130 / 583 — many are **multi-value** ("762.00000000, 914.00000000", 158 rows). Wall thickness 284 / 0 (e.g. "9.5 mm = 0.375 in") | Keep the original text; parse into number + unit where possible; split multi-value NPS into a child table | flag |
-| 9 | Fatality and injury fields | Related fields disagree | Activity-at-fatality present in 7 rows but fatality count only 6 (INC2011-054). Injury type present in 126 rows but injured count in 124 (INC2012-026, INC2012-070, INC2012-005) | The pair must both be present or both blank | flag |
-| 10 | Related NEB event number | 214 values don't match any Incident Number; 1,646 blank | Examples: INC2017-099, INC2017-114, INC2017-120 | Not a foreign key — store as free text, validate separately if linkage is needed | flag |
-| 11 | Pipeline Name, Kilometre post, Design standard, Coating type | Hidden placeholder strings | "UNKNOWN" (2), "N/A " / "n/A" (2), "Unknown" (4), "Unknown" (2) | Normalise to NULL at import | fix |
-| 12 | Occurrence Date and Time, Discovered Date and Time | **FIXED** — date strings carry a trailing timezone word that the default parser rejects | Format: `2017/02/21 05:00:00 PM Mountain`. Default parse failed on 1,529/1,529 and 2,030/2,030. **Fixed**: strip timezone word, parse with `format="%Y/%m/%d %I:%M:%S %p"`. Now 0 unparseable | Strip during parse; **preserve the original string in staging** so the timezone can be recovered later | fixed |
-| 13 | Nearest Populated Centre | 11 rows contain purely numeric values | Examples: INC2022-008, INC2016-028, INC2016-033 | Validate as a place name; flag numeric-looking values for review | flag |
-| 14 | Overlapping columns | Duplicate concepts with unclear authority | "Approximate Volume Released (m3)" vs "Released volume (m3)" (815 numeric, 1219 blank — the second one is populated only when Release Type ≠ Not Applicable?). "Substance" vs "Released substance type" vs "Substance carried". "Incident Types" vs "Incident type" | Confirm against data dictionary which is authoritative; keep the other in raw staging only | flag |
-| 15 | Occurrence Date and Time, Discovered Date and Time | Timezone is embedded in the text, not a separate column | 5 words observed on Occurrence: Mountain 891, Pacific 320, Eastern 143, Central 95, Atlantic 80 (total 1,529 = all non-blank). All in `TZ_RE`, but stripping is **lossy**. 3 rows (INC2012-054, INC2011-157, INC2010-147) show "Discovered < Occurred" only because the two timestamps carry different timezone words | Store original string in raw staging; when comparing timestamps across rows, either compare date-only or convert to UTC first | flag |
-| 16 | Occurrence vs Discovered Date and Time | Discovered timestamp is earlier than Occurrence (physically impossible) | 23 rows flagged by naive comparison. Split: **14 genuine errors** (real times, same timezone) — INC2020-056, INC2022-193, INC2023-138, INC2011-119, INC2012-127, INC2017-043, INC2011-174 (~7.5 h), INC2015-139, INC2017-081, INC2017-161 (~2.5 h), INC2019-034, INC2021-112, INC2010-145, INC2016-018. **6 formatting artifacts** — `discovered_time = 00:00:00` on the same day as Occurred (date-only entry, midnight default): INC2009-048, INC2011-158, INC2010-042, INC2010-148, INC2010-149, INC2012-173. **3 timezone artifacts** — different timezone words on the two timestamps (see #15) | Discovered must be ≥ Occurred. Import check should ignore rows where `discovered_time = 00:00:00` on same calendar day, and rows with differing timezone words | flag |
-| 17 | Reported vs Discovered Date and Time | Reported date is earlier than Discovered date (incident reported before it was discovered) | 4 rows, all genuine (Reported is date-only — no timezone ambiguity possible). Gaps: INC2018-136 (7 days), INC2022-185 (9 days), **INC2023-109 (73 days)**, INC2011-186 (6 days) | Reported must be ≥ Discovered. The 73-day case suggests either a typo or that "Reported Date" means something other than "date reported to regulator" — needs data-dictionary clarification before treating this as a hard rule | flag |
+| # | Problem | Rows | Action |
+|---|---------|------|--------|
+| 1 | Timezone word at the end of timestamp strings | 1,529 + 2,030 | fix (keep original) |
+| 2 | Volume text markers; two overlapping volume columns | 252 (221 recoverable) | fix; flag 31 |
+| 3 | Discovered earlier than Occurred | 14 real (23 raw) | flag |
+| 4 | Reported earlier than Discovered | 4 | flag |
+| 5 | Occurrence timestamp missing | 505 (~25%) | flag |
+| 6 | Record outside Canada | 1 | flag |
+| 7 | Legacy "Unknown" categories and placeholder strings | 718 / 580 / 9 | fix → NULL + flag |
+| 8 | Inconsistent or error-labelled category values | see details | fix (mapping table) |
+| 9 | Related event number partly unresolved | 214 of 388 | flag; store as text |
+| 10 | Populated centre looks numeric | 11 | flag |
+| 11 | Fatality and injury fields disagree (non-core) | 7 | flag |
+| 12 | Partly-text or multi-value numeric columns (non-core) | 494 / 547 / 284 | flag; raw staging only |
 
----
+## Details
 
-## Expected and fine (not errors)
+<details>
+<summary>1. Timezone word at the end of timestamp strings</summary>
 
-- **32 blank `Closed Date` rows** — exactly the 17 `Initially Submitted` + 15 `Submitted` rows. Status ↔ Closed Date is internally consistent.
-- **Columns > 98 % blank** (`Source of Explosion` 2003/2034 blank, `Weld type` 1999/2034, `Seam clock position` 1979, coating and maintenance fields). These stay in raw staging and out of core tables.
-- **`Duration of interruption` blank on 754 rows** — the other rows are "No pipeline interruption" (1110), "Short-term" (151), "Long-term" (19). Blank means "not applicable", not "unknown".
-- **`Facility latitude/longitude` blank on 1,610 rows** — same pattern: facility-only fields, blank for pipeline incidents.
+- **Evidence:** Occurrence and Discovered look like `2017/02/21 05:00:00 PM Mountain`. The default parser failed on 1,529 of 1,529 and 2,030 of 2,030 values. Words seen on Occurrence: Mountain 891, Pacific 320, Eastern 143, Central 95, Atlantic 80.
+- **Rule:** strip the zone word to parse with `%Y/%m/%d %I:%M:%S %p` and store the zone word in its own column. Keep the original string in raw staging. Compare timestamps across rows only after the zones are accounted for.
+- **Result after fix:** 0 unparseable in all four date columns.
+</details>
 
----
+<details>
+<summary>2. Volume: text markers and two overlapping columns</summary>
 
-## Checks that passed (become regression tests for the importer)
+- **Evidence:** 846 release rows (Gas 673, Liquid 97, Misc 76). `Approximate Volume Released (m3)` is numeric in 594, "Not Provided" in 252 (Gas 244, Liquid 2, Misc 6), and "Not Applicable" in 1,188. `Released volume (m3)` is numeric in 815: identical to Approximate on all 594 rows where both exist, and the only numeric source for 221 of the 252 "Not Provided" rows. 31 release rows have no volume in either column (INC2010-053, INC2010-054, INC2010-057, INC2010-058, INC2010-159). 31 split into Gas 30 and Miscellaneous 1.
+- **Rule:** `volume_m3 = Approximate if numeric, otherwise Released`. Add `volume_status` (reported / not_applicable / not_provided). Flag the 31 as `MISSING_VOLUME`. "Not Applicable" appears only where Release Type is "Not Applicable" (1,188 of 1,188). Keep the original text in staging.
+- **Note:** values are very skewed (median about 19 m3, mean about 119,000, max 16.5 million). Report medians.
+- **Examples:** INC2007-097, INC2008-119, INC2008-120.
+</details>
 
-- **`Incident Number`**: 2,034 of 2,034 unique, 0 blank, 0 duplicates, all length 11, 0 with leading/trailing whitespace.
-- **`Reported Date`**: 0 blank, 0 unparseable. Range 2008-01-02 → 2026-09-25.
-- **All four date columns** (Occurrence, Discovered, Reported, Closed): 0 unparseable after timezone-word stripping. All 5 observed timezone words (Mountain, Pacific, Eastern, Central, Atlantic) are covered by `TZ_RE`.
-- **`Year`** always equals the Reported Date year (0 mismatches).
-- **Status ↔ Closed Date**: 0 "not closed but has Closed Date"; 0 "Closed but no Closed Date".
-- **`Closed before reported`**: 0 rows.
-- **Coordinates**: 0 positive Longitudes; 0 rows outside rough Canada box (lat 41–84, lon −141 to −52).
-- **`Not Applicable` volume** appears only where `Release Type = Not Applicable` (1,188 / 1,188 — exact match).
-- **`Investigation Type` ↔ `Emergency Level`** crosstab is exactly 1:1 across all five categories (Standard Review ↔ Level I, Category B ↔ Level II, Category C ↔ Level III, Category E ↔ Emergency, Inactive ↔ Not Emergency).
-- **Volume**: 0 negatives, 0 zeros.
+<details>
+<summary>3. Discovered earlier than Occurred</summary>
 
----
+- **Evidence:** 23 raw rows = 14 genuine errors, 6 date-only artefacts (Discovered defaults to 00:00:00 on the same day), and 3 timezone artefacts (different zone words on the two timestamps).
+- **Genuine:** INC2020-056, INC2022-193, INC2023-138, INC2011-119, INC2012-127, INC2017-043, INC2011-174 (about 7.5 h), INC2015-139, INC2017-081, INC2017-161 (about 2.5 h), INC2019-034, INC2021-112, INC2010-145, INC2016-018.
+- **Artefacts:** INC2009-048, INC2011-158, INC2010-042, INC2010-148, INC2010-149, INC2012-173 (midnight default); INC2012-054, INC2011-157, INC2010-147 (timezone).
+- **Rule:** Discovered must be at or after Occurred, ignoring same-day midnight values and rows with differing zone words. Reason code `DATE_ORDER`.
+</details>
 
-## Column deduplication — for the importer
+<details>
+<summary>4. Reported earlier than Discovered</summary>
 
-Several columns look like duplicates. Suggested authority:
+- **Evidence:** 4 rows, all genuine (Reported is date-only): INC2018-136 (7 days), INC2022-185 (9 days), INC2023-109 (73 days), INC2011-186 (6 days).
+- **Rule:** flag. Check the dictionary for what "Reported Date" means before making this a hard rule.
+</details>
 
-- **Volume**: `Approximate Volume Released (m3)` is the primary column (populated for all 846 release rows). `Released volume (m3)` is the subset where Release Type ≠ Not Applicable (815 numeric). Use the first.
-- **Substance**: `Substance` is populated for all 2,034 rows (32 unique). `Released substance type` only for release rows (846). `Substance carried` only for pipeline rows. Use `Substance` as the authoritative type; the others as refinements.
-- **Incident type**: `Incident Types` (16 unique, all 2,034 rows) vs `Incident type` (24 unique, all 2,034 rows). Confirm against data dictionary which is the canonical one — likely `Incident type` is the newer canonical field, `Incident Types` is a legacy free-text rollup.
+<details>
+<summary>5. Occurrence timestamp missing</summary>
+
+- **Evidence:** 505 blank (about 25%). Discovered is blank in 4 rows.
+- **Rule:** allow NULL and flag. For ages and durations, fall back to Discovered, then Reported.
+- **Examples:** INC2017-039, INC2017-099, INC2017-100.
+</details>
+
+<details>
+<summary>6. Record outside Canada</summary>
+
+- **Evidence:** one row, INC2026-062: Province "Maine", Country "United States". The coordinate range check passed for it, because the rough Canada box includes northern US states.
+- **Rule:** Province must be in the allowed list, or the country is handled explicitly. Reason code `NON_CANADIAN`.
+</details>
+
+<details>
+<summary>7. Legacy "Unknown" categories and placeholder strings</summary>
+
+- **Evidence:** Land Use "Unknown Land Use (Historical Data Migration)" in 718 rows; Population Density "Unknown Population Density (Historical Data Migration)" in 580. Hidden placeholders: Pipeline Name "UNKNOWN" (2), Kilometre post "N/A " and "n/A" (1 each), Design standard "Unknown" (4), Coating type "Unknown" (2).
+- **Rule:** store NULL plus a `legacy_unknown` flag. Normalise placeholder strings to NULL.
+- **Examples:** INC2007-097, INC2008-115, INC2008-119, INC2008-001, INC2008-128.
+</details>
+
+<details>
+<summary>8. Inconsistent or error-labelled category values</summary>
+
+- **Evidence:** the conditions column has "Over Pressure" (174), "Overpressure - Maximum Operating Pressure" (26) and "Overpressure - Self-Imposed Pressure Restriction" (8). Population Density has inconsistent capitalisation and wording of the "within 200 m…" labels, and one label (20 rows) ends mid-sentence without its closing parenthesis. Investigation Type contains "Inactive Investigation Level in Error" (780 rows) and maps exactly 1:1 to Emergency Level, so it is redundant.
+- **Rule:** map to a canonical list through a mapping table. Flag unknown labels (`UNKNOWN_CATEGORY`). Don't use Investigation Type for analysis. Check whether the Over Pressure variants are the same category or different ones.
+</details>
+
+<details>
+<summary>9. Related event number partly unresolved</summary>
+
+- **Evidence:** 388 non-blank; 214 match no Incident Number and 174 do.
+- **Rule:** store as free text. Do not use it as a foreign key.
+- **Examples:** INC2017-099, INC2017-114, INC2017-120.
+</details>
+
+<details>
+<summary>10. Populated centre looks numeric</summary>
+
+- **Evidence:** 11 values parse as numbers (plus 2 blanks).
+- **Rule:** validate as a place name; flag numeric-looking values.
+- **Examples:** INC2022-008, INC2016-028, INC2016-033.
+</details>
+
+<details>
+<summary>11. Fatality and injury fields disagree (non-core)</summary>
+
+- **Evidence:** activity at time of fatality is present in 7 rows, but the fatality count in only 6 (INC2011-054). Injury type is present in 126 rows and an injured count in 124. 4 rows have a type but no count (INC2012-026, INC2012-070, INC2012-005, INC2012-078), so the counts imply 2 rows with a count but no type (INC2010-165 and INC2010-123).
+- **Rule:** the pair must both be present or both blank. Flag.
+</details>
+
+<details>
+<summary>12. Partly-text or multi-value numeric columns (non-core)</summary>
+
+- **Evidence:** Kilometre post has 876 non-blank and 382 numeric (text such as "Mainline Valve + Offset (km)", "Legal Subdivision"). Pipeline outside diameter (NPS) has 1,130 non-blank and 583 numeric, and many are multi-value strings (e.g. "762.00000000, 914.00000000" in 158 rows). Design wall thickness has 284 non-blank and 0 numeric (e.g. "9.5 mm = 0.375 in").
+- **Rule:** keep the original text, parse number and unit later, and split multi-value diameters into a child table. These columns stay in raw staging only.
+</details>
+
+## Checks that passed (become regression tests)
+
+- **Incident Number:** 2,034 of 2,034 unique, none blank, all 11 characters, no stray spaces. *Reject rule: missing, duplicate or malformed ID.*
+- **Reported Date:** none blank or unparseable; range 2008-01-02 to 2026-09-25. *Reject rule: unparseable.*
+- **All four date columns** parse after the timezone word is stripped.
+- **Year** equals the Reported Date year in every row.
+- **Status and Closed Date** agree: the 32 blank Closed Dates are exactly the 17 "Initially Submitted" and 15 "Submitted" rows.
+- **Closed** is never before Reported.
+- **Latitude and Longitude** are all numeric, none positive, none outside the rough Canada box (this cannot separate Canada from the northern US).
+- **Volume:** no negatives or zeros; "Not Applicable" appears only where Release Type is "Not Applicable".
+- **Investigation Type and Emergency Level** map exactly 1:1.
+
+## Deferred: raw staging only
+
+Pipe specifications (material, grade, wall thickness, pressures, depth of cover), coating, seam and weld fields, inspection and maintenance fields, facility fields, injury and fatality fields, and the remaining columns that are 90–99% blank (for example Source of Explosion: 2,003 of 2,034 blank).
+
+## To verify in the data dictionary
+
+- What "Reported Date" means (reported to the regulator?), given the 73-day case INC2023-109.
+- Which volume column is authoritative, and why the two agree wherever both are numeric.
+- "Incident Types" (16 values) versus "Incident type" (24 values).
+- "Substance" versus "Released substance type" versus "Substance carried".
+- Whether the "Over Pressure" variants are one category or several.
+- What a blank "Duration of interruption" means, and whether blank facility coordinates are by design.
+- Whether "Related NEB event number" points to incidents outside this dataset.
+- Units in "Pipeline outside diameter (NPS)": values such as 168.3, 762 and 914 look like millimetres, not NPS inches.

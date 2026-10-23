@@ -1,0 +1,333 @@
+
+============================================================
+Overview
+============================================================
+rows, columns: (2034, 102)
+['Incident Number', 'Incident Types', 'Reported Date', 'Nearest Populated Centre', 'Province', 'Company', 'Status', 'Latitude', 'Longitude', 'Approximate Volume Released (m3)', 'Substance', 'Release Type', 'Significant', 'Year', 'Occurrence Date and Time', 'Discovered Date and Time', 'Detailed what happened', 'What happened category', 'Detailed why it happened', 'Why it happened category', 'Duration of interruption of pipeline operations', 'Pipeline or Facility Type', 'Activity being performed at time of incident', 'How the incident was discovered', 'Closed Date', 'Pipeline or facility equipment involved', 'Rupture', 'Incident type', 'Released substance type', 'Released volume (m3)', 'Pipe body release', 'Residual effects on the environment', 'Source of Explosion', 'Source of Fire', 'Activity at time of fatality', 'Number of fatalities', 'Type of Injury', 'Number of individuals injured', 'Workdays lost', 'Work restricted by injury', 'Conditions that resulted in the operation beyond  limits', 'Conditions that resulted in adverse effects on the environment', 'Number of people evacuated', 'Regulation', 'Pipeline Name', 'Pipeline outside diameter (NPS)', 'Pipeline length (km)', 'Substance carried', 'Facility Name', 'Facility Type', 'Facility latitude', 'Facility longitude', 'Country', 'Affects Company Property', 'Off Company Property', 'Affects Pipeline right-of-way', 'Affects off Pipeline right-of-way', 'Land Use', 'Population Density', 'Kilometre post', 'Emergency Level', 'Investigation Type', 'Was NEB Staff Deployed', 'Related NEB event number', 'Equipment or component involved', 'Design standard', 'Nominal pipe size', 'Material', 'Material grade', 'Schedule', 'Design wall thickness (mm)', 'Custom design wall thickness (mm)', 'Actual wall thickness (mm)', 'Licensed maximum operating pressure (kPa)', 'Restricted operating pressure (kPa)', 'Actual operating pressure at time of failure (kPa)', 'Designed depth of cover (m)', 'Actual depth of cover (m)', 'Year of manufacture', 'Year of installation', 'Year when put into service', 'Most recent cathodic protection reading at incident site (mV vs. Cu/CuSO4)', 'Weld type ', 'Seam type', 'Seam joining method', 'Seam clock position', 'Coating location', 'Coating type', 'Coating condition', 'Application method', 'Year when the coating was applied', 'Insulation installed', 'Repair type', 'Repair date', 'Equipment or component has never been inspected', 'Most recent inspection date for the failed equipment or component', 'Type of most recent inspection', 'Most recent inspection part of the routine inspection program', 'No maintenance done on this equipment or component', 'Date of the most recent maintenance work for the failed equipment or component', 'Most recent maintenance Type', 'Most recent maintenance work part of the routine maintenance program']
+
+============================================================
+ID column: Incident Number
+============================================================
+missing: 0
+unique: 2034 of 2034
+duplicates: 0
+extra white spaces: 0
+lengths seen: Incident Number
+11    2034
+Name: count, dtype: int64
+
+============================================================
+Date column: Reported Date
+============================================================
+blank: 0
+present but unparseable: 0
+failing examples: []
+earliest: 2008-01-02 00:00:00 | latest: 2026-09-25 00:00:00
+Reported Date
+2008     55
+2009     85
+2010    114
+2011    103
+2012    159
+2013    127
+2014     88
+2015    118
+2016    122
+2017    173
+2018    127
+2019     68
+2020     91
+2021    141
+2022    148
+2023    133
+2024     62
+2025     68
+2026     52
+Name: count, dtype: int64
+
+============================================================
+Quick pass: every column
+============================================================
+Incident Number                          blank=0      placeholder=0      unique=2034   numeric_ok=0
+Incident Types                           blank=0      placeholder=0      unique=16     numeric_ok=0
+Reported Date                            blank=0      placeholder=0      unique=1587   numeric_ok=0
+Nearest Populated Centre                 blank=2      placeholder=0      unique=818    numeric_ok=11
+Province                                 blank=0      placeholder=0      unique=10     numeric_ok=0
+    values: {'Alberta': 713, 'British Columbia': 580, 'Ontario': 264, 'Saskatchewan': 180, 'New Brunswick': 105, 'Manitoba': 85, 'Quebec': 71, 'Nova Scotia': 25, 'Northwest Territories': 10, 'Maine': 1}
+Company                                  blank=0      placeholder=0      unique=63     numeric_ok=0
+Status                                   blank=0      placeholder=0      unique=3      numeric_ok=0
+    values: {'Closed': 2002, 'Initially Submitted': 17, 'Submitted': 15}
+Latitude                                 blank=0      placeholder=0      unique=1700   numeric_ok=2034
+Longitude                                blank=0      placeholder=0      unique=1683   numeric_ok=2034
+Approximate Volume Released (m3)         blank=0      placeholder=252    unique=368    numeric_ok=594
+Substance                                blank=0      placeholder=0      unique=32     numeric_ok=0
+Release Type                             blank=0      placeholder=0      unique=4      numeric_ok=0
+    values: {'Not Applicable': 1188, 'Gas': 673, 'Liquid': 97, 'Miscellaneous': 76}
+Significant                              blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1673, 'Yes': 361}
+Year                                     blank=0      placeholder=0      unique=19     numeric_ok=2034
+Occurrence Date and Time                 blank=505    placeholder=0      unique=1505   numeric_ok=0
+Discovered Date and Time                 blank=4      placeholder=0      unique=1926   numeric_ok=0
+Detailed what happened                   blank=31     placeholder=0      unique=580    numeric_ok=0
+What happened category                   blank=0      placeholder=0      unique=41     numeric_ok=0
+Detailed why it happened                 blank=32     placeholder=0      unique=545    numeric_ok=0
+Why it happened category                 blank=0      placeholder=0      unique=117    numeric_ok=0
+Duration of interruption of pipeline ope blank=754    placeholder=0      unique=3      numeric_ok=0
+    values: {'No pipeline interruption': 1110, nan: 754, 'Short-term interruption': 151, 'Long-term interruption': 19}
+Pipeline or Facility Type                blank=661    placeholder=0      unique=4      numeric_ok=0
+    values: {'Transmission': 1175, nan: 661, 'Processing': 82, 'Distribution': 65, 'Gathering': 51}
+Activity being performed at time of inci blank=0      placeholder=0      unique=4      numeric_ok=0
+    values: {'Operation': 1333, 'Construction': 424, 'Maintenance': 268, 'Abandonment': 9}
+How the incident was discovered          blank=117    placeholder=0      unique=8      numeric_ok=0
+    values: {'Employee / Contractor (Onsite)': 1439, 'SCADA': 158, nan: 117, 'Inspection Site Visit': 96, '3rd Party / Other Company': 80, 'Scheduled Patrol': 55, 'Other Control System': 40, 'Landowner': 33, 'Public': 16}
+Closed Date                              blank=32     placeholder=0      unique=978    numeric_ok=0
+Pipeline or facility equipment involved  blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'Yes': 1309, 'No': 725}
+Rupture                                  blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 2005, 'Yes': 29}
+Incident type                            blank=0      placeholder=0      unique=24     numeric_ok=0
+Released substance type                  blank=1188   placeholder=0      unique=31     numeric_ok=0
+Released volume (m3)                     blank=1219   placeholder=0      unique=367    numeric_ok=815
+Pipe body release                        blank=1188   placeholder=0      unique=2      numeric_ok=0
+    values: {nan: 1188, 'No': 739, 'Yes': 107}
+Residual effects on the environment      blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1899, 'Yes': 135}
+Source of Explosion                      blank=2003   placeholder=0      unique=4      numeric_ok=0
+    values: {nan: 2003, 'Equipment & Electrical': 12, 'Battery Explosion': 11, 'Under Investigation or Unknown': 5, 'Other Event (Nature or 3rd Party)': 3}
+Source of Fire                           blank=1562   placeholder=0      unique=6      numeric_ok=0
+    values: {nan: 1562, 'Equipment & Electrical': 215, 'Welding or Cutting': 93, 'Other Event (Nature or 3rd Party)': 75, 'Under Investigation or Unknown': 55, 'Housekeeping': 32, 'Battery Explosion': 2}
+Activity at time of fatality             blank=2027   placeholder=0      unique=3      numeric_ok=0
+    values: {nan: 2027, 'Vehicle Accident': 4, 'Construction': 2, 'Operation of Equipment': 1}
+Number of fatalities                     blank=2028   placeholder=0      unique=1      numeric_ok=6
+    values: {nan: 2028, '1': 6}
+Type of Injury                           blank=1908   placeholder=0      unique=6      numeric_ok=0
+    values: {nan: 1908, 'Fracture': 81, 'Lost Consciousness': 25, 'Amputation': 9, 'Hospitalization required': 5, 'Burns': 4, 'Internal hemorrhage': 2}
+Number of individuals injured            blank=1910   placeholder=0      unique=5      numeric_ok=124
+    values: {nan: 1910, '1': 115, '2': 5, '4': 2, '10': 1, '3': 1}
+Workdays lost                            blank=1971   placeholder=0      unique=14     numeric_ok=63
+    values: {nan: 1971, '0': 44, '1': 6, '79': 2, '31': 1, '15': 1, '38': 1, '20': 1, '6': 1, '75': 1, '50': 1, '51': 1, '14': 1, '4': 1, '25': 1}
+Work restricted by injury                blank=1904   placeholder=0      unique=2      numeric_ok=0
+    values: {nan: 1904, 'No': 77, 'Yes': 53}
+Conditions that resulted in the operatio blank=1534   placeholder=0      unique=10     numeric_ok=0
+    values: {nan: 1534, 'Over Pressure': 174, 'Exposed Pipe': 135, 'Exposure in a Waterbody': 90, 'Inappropriate Product': 33, 'Overpressure - Maximum Operating Pressure': 26, 'Exposure on Land': 18, 'Slope Movements': 9, 'Overpressure - Self-Imposed Pressure Restriction': 8, 'Outside Temperature Range': 6, 'Excessive Vibration': 1}
+Conditions that resulted in adverse effe blank=1960   placeholder=0      unique=4      numeric_ok=0
+    values: {nan: 1960, 'Frac Out into Water Body': 35, 'Other Pollution (Contamination)': 27, 'Release of Toxic Substance': 9, 'Loss of SARA Species/Habitat': 3}
+Number of people evacuated               blank=0      placeholder=0      unique=18     numeric_ok=2034
+Regulation                               blank=431    placeholder=0      unique=3      numeric_ok=0
+    values: {'OPR': 1473, nan: 431, 'PPR': 127, 'OPR/PPR': 3}
+Pipeline Name                            blank=504    placeholder=2      unique=514    numeric_ok=0
+Pipeline outside diameter (NPS)          blank=904    placeholder=0      unique=67     numeric_ok=583
+Pipeline length (km)                     blank=904    placeholder=0      unique=290    numeric_ok=1130
+Substance carried                        blank=873    placeholder=0      unique=26     numeric_ok=0
+Facility Name                            blank=1553   placeholder=0      unique=233    numeric_ok=0
+Facility Type                            blank=1890   placeholder=0      unique=4      numeric_ok=0
+    values: {nan: 1890, 'Meter': 119, 'Valve': 18, 'Other Facility': 5, 'Processing': 2}
+Facility latitude                        blank=1610   placeholder=0      unique=204    numeric_ok=424
+Facility longitude                       blank=1610   placeholder=0      unique=204    numeric_ok=424
+Country                                  blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'Canada': 2033, 'United States': 1}
+Affects Company Property                 blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'Yes': 1090, 'No': 944}
+Off Company Property                     blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1871, 'Yes': 163}
+Affects Pipeline right-of-way            blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1344, 'Yes': 690}
+Affects off Pipeline right-of-way        blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1937, 'Yes': 97}
+Land Use                                 blank=0      placeholder=0      unique=11     numeric_ok=0
+    values: {'Unknown Land Use (Historical Data Migration)': 718, 'Forests': 412, 'Developed Land - Industrial': 408, 'Agricultural Cropland': 188, 'Water / Wetlands': 155, 'Shrub Land': 54, 'Vegetative Barren': 26, 'Barren Land': 25, 'Developed Land - Residential': 22, 'Developed Land - Commercial': 15, 'Tundra / Native Prairie / Parks': 11}
+Population Density                       blank=0      placeholder=0      unique=9      numeric_ok=0
+    values: {'10 or fewer dwelling units': 1197, 'Unknown Population Density (Historical Data Migration)': 580, '11 to 45 dwelling units': 122, '46 or more dwelling units': 68, 'Within 200 m of event site - an industrial installation (e.g., a chemical plant or a hazardous substance storage area': 20, 'Buildings greater than 4 stories above ground': 19, '46 or more dwelling units, facilities, or institutions, or a combination of such structures intended for human occupancy from which rapid evacuation can be difficult (e.g., hospitals, nursing homes)': 14, 'within 200 m of the event site - A building occupied by 20 to 120 persons during normal use': 11, 'within 200 m of event site - a small, well-defined outside area occupied by 20 to approximately 120 persons during normal use (e.g., a playground, recreation area, or other place of public assembly)': 3}
+Kilometre post                           blank=1158   placeholder=2      unique=729    numeric_ok=382
+Emergency Level                          blank=0      placeholder=0      unique=5      numeric_ok=0
+    values: {'Level I': 1184, 'Not Emergency': 780, 'Level II': 45, 'Level III': 21, 'Emergency': 4}
+Investigation Type                       blank=0      placeholder=0      unique=5      numeric_ok=0
+    values: {'Standard Review - 168 days': 1184, 'Inactive Investigation Level in Error': 780, 'Category B': 45, 'Category C': 21, 'Category E': 4}
+Was NEB Staff Deployed                   blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1993, 'Yes': 41}
+Related NEB event number                 blank=1646   placeholder=0      unique=277    numeric_ok=0
+Equipment or component involved          blank=814    placeholder=0      unique=286    numeric_ok=0
+Design standard                          blank=1723   placeholder=4      unique=207    numeric_ok=53
+Nominal pipe size                        blank=1493   placeholder=0      unique=24     numeric_ok=0
+Material                                 blank=1565   placeholder=0      unique=4      numeric_ok=0
+    values: {nan: 1565, 'Carbon Steel': 395, 'Stainless Steel': 70, 'Composite': 3, 'Fiberglass': 1}
+Material grade                           blank=1702   placeholder=0      unique=10     numeric_ok=0
+    values: {nan: 1702, '359 - X52': 133, '317 - X46': 49, '241 - B': 44, '290 - X42': 33, '414 - X60': 26, '483 - X70': 22, '448 - X65': 18, '172 - A25': 4, '386 - X56': 2, '550 - X80': 1}
+Schedule                                 blank=1965   placeholder=0      unique=7      numeric_ok=69
+    values: {nan: 1965, '80': 20, '40': 19, '30': 13, '160': 6, '20': 6, '60': 3, '100': 2}
+Design wall thickness (mm)               blank=1750   placeholder=0      unique=60     numeric_ok=0
+Custom design wall thickness (mm)        blank=1979   placeholder=0      unique=33     numeric_ok=55
+Actual wall thickness (mm)               blank=1945   placeholder=0      unique=44     numeric_ok=89
+Licensed maximum operating pressure (kPa blank=1558   placeholder=0      unique=163    numeric_ok=476
+Restricted operating pressure (kPa)      blank=1966   placeholder=0      unique=53     numeric_ok=68
+Actual operating pressure at time of fai blank=1754   placeholder=0      unique=239    numeric_ok=280
+Designed depth of cover (m)              blank=1950   placeholder=0      unique=14     numeric_ok=84
+    values: {nan: 1950, '0.6000': 23, '1.2000': 16, '1.3000': 16, '0.9000': 6, '1.5000': 5, '0.0000': 5, '1.0000': 3, '1.1000': 2, '0.7600': 2, '0.6100': 2, '1.2800': 1, '1.4000': 1, '0.8200': 1, '0.3000': 1}
+Actual depth of cover (m)                blank=1908   placeholder=0      unique=24     numeric_ok=126
+Year of manufacture                      blank=1926   placeholder=0      unique=49     numeric_ok=108
+Year of installation                     blank=1804   placeholder=0      unique=59     numeric_ok=230
+Year when put into service               blank=1683   placeholder=0      unique=69     numeric_ok=351
+Most recent cathodic protection reading  blank=1955   placeholder=0      unique=74     numeric_ok=79
+Weld type                                blank=1999   placeholder=0      unique=2      numeric_ok=0
+    values: {nan: 1999, 'Long Seam (Longitudinal)': 20, 'Girth (Circumferential)': 15}
+Seam type                                blank=1883   placeholder=0      unique=3      numeric_ok=0
+    values: {nan: 1883, 'Straight': 126, 'Seamless': 19, 'Spiral': 6}
+Seam joining method                      blank=1893   placeholder=0      unique=8      numeric_ok=0
+    values: {nan: 1893, 'Electric Resistance Welded': 65, 'Double Submerged Arc Welding': 55, 'Electric Flash Welded': 7, 'Submerged Arc Welding': 6, 'Shielded Metal Arc Welding': 3, 'Records Not Available': 2, 'Electric Fusion Welding': 2, 'Gas Metal Arc Welding': 1}
+Seam clock position                      blank=1979   placeholder=0      unique=10     numeric_ok=0
+    values: {nan: 1979, "6 o'clock": 11, "10 o'clock": 9, "1 o'clock": 8, "3 o'clock": 6, "11 o'clock": 6, "12 o'clock": 5, "2 o'clock": 4, "9 o'clock": 4, "4 o'clock": 1, "7 o'clock": 1}
+Coating location                         blank=1910   placeholder=0      unique=2      numeric_ok=0
+    values: {nan: 1910, 'External': 123, 'Internal': 1}
+Coating type                             blank=1806   placeholder=2      unique=17     numeric_ok=0
+Coating condition                        blank=1838   placeholder=0      unique=12     numeric_ok=0
+    values: {nan: 1838, 'Intact': 60, 'Disbonded': 42, 'Good (no coating disbondment)': 31, 'Unknown (condition not known)': 24, 'Fair (some coating disbondment)': 13, 'Holidays': 7, 'Poor (damaged or disbonded coating)': 7, 'Not Applicable (no coating)': 4, 'Deteriorated': 3, 'Wrinkled': 2, 'Flaked': 2, 'Burned': 1}
+Application method                       blank=1855   placeholder=0      unique=2      numeric_ok=0
+    values: {nan: 1855, 'Field Applied': 125, 'Plant Applied': 54}
+Year when the coating was applied        blank=1945   placeholder=0      unique=33     numeric_ok=89
+Insulation installed                     blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 2032, 'Yes': 2}
+Repair type                              blank=1800   placeholder=0      unique=8      numeric_ok=0
+    values: {nan: 1800, 'Replacement': 177, 'Rebuilt': 35, 'Removal': 13, 'Type A Sleeve (Reinforcing)': 3, 'Type B Sleeve (Pressure Containing)': 3, 'Composite Sleeve': 1, 'Grinding': 1, 'Patch or Half Sole': 1}
+Repair date                              blank=1854   placeholder=0      unique=172    numeric_ok=0
+Equipment or component has never been in blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1922, 'Yes': 112}
+Most recent inspection date for the fail blank=1683   placeholder=0      unique=321    numeric_ok=0
+Type of most recent inspection           blank=1684   placeholder=0      unique=5      numeric_ok=0
+    values: {nan: 1684, 'Visual': 200, 'Inline Inspection (ILI)': 101, 'Other': 18, 'Above Ground Inspections or Surveys': 17, 'Non-destructive examination (NDE)': 14}
+Most recent inspection part of the routi blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1725, 'Yes': 309}
+No maintenance done on this equipment or blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1836, 'Yes': 198}
+Date of the most recent maintenance work blank=1806   placeholder=0      unique=220    numeric_ok=0
+Most recent maintenance Type             blank=1779   placeholder=0      unique=4      numeric_ok=0
+    values: {nan: 1779, 'Replacement': 143, 'Repair': 60, 'Testing of Functionality': 45, 'Recertification': 7}
+Most recent maintenance work part of the blank=0      placeholder=0      unique=2      numeric_ok=0
+    values: {'No': 1955, 'Yes': 79}
+
+============================================================
+Volume: non-numeric values
+============================================================
+Approximate Volume Released (m3)
+Not Applicable    1188
+Not Provided       252
+Name: count, dtype: int64
+
+============================================================
+Volume: numeric values
+============================================================
+count    5.940000e+02
+mean     1.186926e+05
+std      9.502160e+05
+min      1.000000e-04
+25%      1.052500e+00
+50%      1.933450e+01
+75%      1.000000e+03
+max      1.650000e+07
+Name: Approximate Volume Released (m3), dtype: float64
+negative: 0 | zero: 0
+1198    16500000.00
+93      11457864.96
+1737     7071959.53
+1914     4300000.00
+64       3980000.00
+1658     3747527.00
+1791     3420000.00
+698      3400000.00
+572      2790000.00
+1930     1522790.00
+Name: Approximate Volume Released (m3), dtype: float64
+Approximate Volume Released (m3)  NUMERIC  Not Applicable  Not Provided
+Release Type                                                           
+Gas                                   429               0           244
+Liquid                                 95               0             2
+Miscellaneous                          70               0             6
+Not Applicable                          0            1188             0
+
+============================================================
+Problem checks
+============================================================
+Volume 'Not Provided': 252 rows | e.g. ['INC2007-097', 'INC2008-119', 'INC2008-120']
+Gas release with 'Not Provided' volume: 244 rows | e.g. ['INC2007-097', 'INC2008-119', 'INC2008-120']
+Province is Maine: 1 rows | e.g. ['INC2026-062']
+Country is United States: 1 rows | e.g. ['INC2026-062']
+Land Use unknown (migration): 718 rows | e.g. ['INC2007-097', 'INC2008-115', 'INC2008-119']
+Population Density unknown (migration): 580 rows | e.g. ['INC2007-097', 'INC2008-001', 'INC2008-128']
+Investigation Type 'in Error': 780 rows | e.g. ['INC2019-048', 'INC2019-049', 'INC2019-051']
+Emergency Level                        Emergency  Level I  Level II  Level III  Not Emergency
+Investigation Type                                                                           
+Category B                                     0        0        45          0              0
+Category C                                     0        0         0         21              0
+Category E                                     4        0         0          0              0
+Inactive Investigation Level in Error          0        0         0          0            780
+Standard Review - 168 days                     0     1184         0          0              0
+Not closed but has Closed Date: 0 rows | e.g. []
+Closed but no Closed Date: 0 rows | e.g. []
+Occurrence present but unparseable: 0 rows | e.g. []
+Discovered present but unparseable: 0 rows | e.g. []
+Reported present but unparseable: 0 rows | e.g. []
+Closed present but unparseable: 0 rows | e.g. []
+Occurrence date missing: 505 rows | e.g. ['INC2017-039', 'INC2017-099', 'INC2017-100']
+Discovered before occurred: 23 rows | e.g. ['INC2020-056', 'INC2022-193', 'INC2023-138']
+Reported before discovered: 4 rows | e.g. ['INC2018-136', 'INC2022-185', 'INC2023-109']
+Closed before reported: 0 rows | e.g. []
+Year differs from Reported year: 0 rows | e.g. []
+Longitude positive: 0 rows | e.g. []
+Outside rough Canada box: 0 rows | e.g. []
+Populated centre looks numeric: 11 rows | e.g. ['INC2022-008', 'INC2016-028', 'INC2016-033']
+Fatality activity but no count: 1 rows | e.g. ['INC2011-054']
+Injury type but no injured count: 4 rows | e.g. ['INC2012-026', 'INC2012-070', 'INC2012-005', 'INC2012-078']
+Related event number not in Incident Numbers: 214 rows | e.g. ['INC2017-099', 'INC2017-114', 'INC2017-120']
+
+Kilometre post: 494 non-numeric. Top values:
+Kilometre post
+Mainline Valve + Offset (km)    25
+Kilometer Post                  13
+Legal Subdivision               11
+Off the Right of Way             4
+CS8A KM 0                        3
+KP 0                             3
+Name: count, dtype: int64
+
+Pipeline outside diameter (NPS): 547 non-numeric. Top values:
+Pipeline outside diameter (NPS)
+762.00000000, 914.00000000                   158
+508.00000000, 762.00000000, 863.60000000      66
+1219.00000000, 609.40000000, 610.00000000     40
+168.30000000, 762.00000000                    35
+1219.00000000, 864.00000000, 914.00000000     31
+762.00000000, 863.60000000                    25
+Name: count, dtype: int64
+
+Design wall thickness (mm): 284 non-numeric. Top values:
+Design wall thickness (mm)
+9.5 mm = 0.375 in    35
+7.8 mm = 0.307 in    30
+7.9 mm = 0.311 in    23
+7.1 mm = 0.280 in    18
+4.8 mm = 0.188 in    14
+6.3 mm = 0.250 in    14
+Name: count, dtype: int64
+Pipeline Name -> {'UNKNOWN': 2}
+Kilometre post -> {'N/A ': 1, 'n/A': 1}
+Design standard -> {'Unknown': 4}
+Coating type -> {'Unknown': 2}
+Not Provided rows with a Released volume: 221 of 252
+both numeric: 594 | identical: 594
+Released volume present, Approximate not numeric: 221
+release rows with neither: 31
+
+============================================================
+Volume: rows with no volume anywhere
+============================================================
+Release rows with no volume in either column: 31 rows | e.g. ['INC2010-053', 'INC2010-054', 'INC2010-057', 'INC2010-058', 'INC2010-159']
+Release Type
+Gas              30
+Miscellaneous     1
+Name: count, dtype: int64
+
+============================================================
+Extra checks
+============================================================
+Injured count but no injury type: 2 rows | e.g. ['INC2010-165', 'INC2010-123']
+Place names with non-ASCII characters: 6
+['Nédélec', 'Nédélec', 'Saint-André-Est', 'Ile des Chênes', 'Ile des Chênes', 'Nédélec']

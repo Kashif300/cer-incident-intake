@@ -117,9 +117,6 @@ d = {k: parse_dt(df[c], FORMATS[k]) for k, c in d_cols.items()}
 
 # sanity check — should print 0
 for k, c in d_cols.items():
-    bad = d[k].isna() & df[c].notna()
-    print(f"{k}: still unparseable = {bad.sum()}")
-for k, c in d_cols.items():
     report(f"{k} present but unparseable", d[k].isna() & df[c].notna())
 report("Occurrence date missing", df["Occurrence Date and Time"].isna())
 report("Discovered before occurred", d["Discovered"] < d["Occurrence"])
@@ -137,7 +134,7 @@ report("Outside rough Canada box", ~(lat.between(41, 84) & lon.between(-141, -52
 # Odd values
 report("Populated centre looks numeric", pd.to_numeric(df["Nearest Populated Centre"], errors="coerce").notna())
 report("Fatality activity but no count", df["Activity at time of fatality"].notna() & df["Number of fatalities"].isna())
-report("Injury type but no injured count", df["Type of Injury"].notna() & df["Number of individuals injured"].isna())
+report("Injury type but no injured count", df["Type of Injury"].notna() & df["Number of individuals injured"].isna(), n=4)
 related = df["Related NEB event number"]
 report("Related event number not in Incident Numbers", related.notna() & ~related.isin(df[ID_COL]))
 
@@ -149,3 +146,26 @@ for c in ["Kilometre post", "Pipeline outside diameter (NPS)", "Design wall thic
 for c in ["Pipeline Name", "Kilometre post", "Design standard", "Coating type"]:
     cleaned = df[c].fillna("").str.strip().str.lower()
     print(c, "->", df[c][cleaned.isin(PLACEHOLDERS)].value_counts().to_dict())
+
+    rel = pd.to_numeric(df["Released volume (m3)"], errors="coerce")
+approx = pd.to_numeric(df[VOL], errors="coerce")
+not_prov = df[VOL] == "Not Provided"
+
+print("Not Provided rows with a Released volume:", (not_prov & rel.notna()).sum(), "of", not_prov.sum())
+both = approx.notna() & rel.notna()
+print("both numeric:", both.sum(), "| identical:", (approx[both] == rel[both]).sum())
+print("Released volume present, Approximate not numeric:", (rel.notna() & approx.isna()).sum())
+print("release rows with neither:", ((df["Release Type"] != "Not Applicable") & approx.isna() & rel.isna()).sum())
+
+section("Volume: rows with no volume anywhere")
+neither = (df["Release Type"] != "Not Applicable") & approx.isna() & rel.isna()
+report("Release rows with no volume in either column", neither, n=5)
+print(df.loc[neither, "Release Type"].value_counts())
+
+section("Extra checks")
+report("Injured count but no injury type", df["Number of individuals injured"].notna() & df["Type of Injury"].isna())
+c = df["Nearest Populated Centre"]
+nonascii = c.str.contains(r"[^\x00-\x7F]", na=False)
+print("Place names with non-ASCII characters:", nonascii.sum())
+print(c[nonascii].head(10).tolist())
+
