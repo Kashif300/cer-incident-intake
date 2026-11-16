@@ -1,0 +1,50 @@
+import os
+from pathlib import Path
+
+import pytest
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
+
+from app.importer import stage_file
+
+load_dotenv()
+SAMPLE = Path(__file__).parent / "data" / "sample_incidents.csv"
+
+
+@pytest.fixture
+def engine():
+    url = (
+        f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}"
+        f"@localhost:5432/cer_incidents_test"
+    )
+    eng = create_engine(url)
+    with eng.begin() as conn:
+        conn.execute(text(
+            "TRUNCATE validation_issue, stg_incident_raw, incident_release, "
+            "incident, company, import_run RESTART IDENTITY CASCADE"
+        ))
+    yield eng
+    eng.dispose()
+
+
+def count_staged(engine):
+    with engine.connect() as conn:
+        return conn.execute(text("SELECT count(*) FROM stg_incident_raw")).scalar_one()
+
+
+def count_runs(engine):
+    with engine.connect() as conn:
+        return conn.execute(text("SELECT count(*) FROM import_run")).scalar_one()
+
+
+def test_first_import_stages_every_row(engine):
+    stage_file(SAMPLE, engine)
+    assert count_staged(engine) == 10
+
+
+def test_same_file_twice_leaves_same_row_count(engine):
+    stage_file(SAMPLE, engine)
+    first = count_staged(engine)
+    stage_file(SAMPLE, engine)
+    assert count_staged(engine) == first
+    assert count_runs(engine) == 1
