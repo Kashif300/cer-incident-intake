@@ -74,3 +74,10 @@ def stage_file(path, engine) -> int:
             )
         raise
     return run_id
+
+def import_file(path, engine):
+    """Stage a file, then validate and load it. Returns (import_run_id, counts)."""
+    from app.loader import process_run
+
+    run_id = stage_file(path, engine)
+    return run_id, process_run(run_id, engine)
