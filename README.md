@@ -8,3 +8,14 @@ I compared two CER incident files. Both describe the same 2034 incidents keyed b
 ## Data model
 ![ER diagram](docs/er_diagram.drawio.png)
 ## How to run 
+
+## Demo
+1. Import a messy file: 5 rows are rejected, each with a reason code.
+2. Import it again: nothing is duplicated (same run id, same counts).
+3. Import the corrected file: the rejected rows now load (2,034 incidents).
+
+![Dirty import](docs/demo/dirty_import_1.png)
+![Reject reasons](docs/demo/reject_reasons.png)
+![After correction](docs/demo/fixed_import1.png)
+![After correction](docs/demo/fixed_import2.png)
+![Tests](docs/demo/tests.png)
