@@ -3,19 +3,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import os
+from sqlalchemy import text
 
-from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-
+from app.db import get_engine
 from app.importer import import_file
 
-load_dotenv()
-url = (
-    f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}"
-    f"@localhost:5432/{os.environ['POSTGRES_DB']}"
-)
-engine = create_engine(url)
+engine = get_engine()
 
 path = sys.argv[1] if len(sys.argv) > 1 else "data/raw/pipeline-incidents-comprehensive-data.csv"
 run_id, counts = import_file(path, engine)

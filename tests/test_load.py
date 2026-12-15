@@ -10,21 +10,6 @@ from tests.helpers import make_row, write_csv
 load_dotenv()
 
 
-@pytest.fixture
-def engine():
-    url = (
-        f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}"
-        f"@localhost:5432/cer_incidents_test"
-    )
-    eng = create_engine(url)
-    with eng.begin() as conn:
-        conn.execute(text(
-            "TRUNCATE validation_issue, stg_incident_raw, incident_release, "
-            "incident, company, import_run RESTART IDENTITY CASCADE"
-        ))
-    yield eng
-    eng.dispose()
-
 
 def scalar(engine, sql):
     with engine.connect() as conn:
