@@ -34,6 +34,8 @@ Flag codes: `NON_CANADIAN`, `DATE_ORDER`, `REPORTED_BEFORE_DISCOVERED`, `MISSING
 
 Every problem found in the real file, with counts and example IDs, is in [docs/data_problems.md](docs/data_problems.md).
 
+Why it is built this way, and what each choice costs: [docs/design_notes.md](docs/design_notes.md).
+
 ## Data model
 
 ![ER diagram](docs/er_diagram.drawio.png)
