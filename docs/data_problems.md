@@ -119,15 +119,24 @@ No real row needs rejecting today. The reject rules that protect against future 
 - **Rule:** keep the original text, parse number and unit later, and split multi-value diameters into a child table. These columns stay in raw staging only.
 </details>
 
-## Checks that passed (become regression tests)
+## Checks on the real file
 
-- **Incident Number:** 2,034 of 2,034 unique, none blank, all 11 characters, no stray spaces. *Reject rule: missing, duplicate or malformed ID.*
-- **Reported Date:** none blank or unparseable; range 2008-01-02 to 2026-09-25. *Reject rule: unparseable.*
-- **All four date columns** parse after the timezone word is stripped.
+Every check below held on the real file. The ones under "Enforced" run on every import. The ones under "Verified once" were checked by profiling (`scripts/profile_incidents.py`), and the importer does not check them.
+
+**Enforced**
+
+- **Incident Number:** 2,034 of 2,034 unique, none blank, all 11 characters, no stray spaces. Rejects: `BAD_ID` (not `INC####-###`) and `DUPLICATE_ID` (repeated within one file; first occurrence kept).
+- **Reported Date:** none blank or unparseable; range 2008-01-02 to 2026-09-25. Rejects: `BAD_REPORTED_DATE`. The range itself is not checked.
+- **All four date columns** parse after the timezone word is stripped. A bad Occurrence, Discovered or Closed value loads as NULL with a `BAD_DATE` flag.
+- **Latitude and Longitude** are numeric in every row. Rejects: `BAD_COORDINATES`. Only "is a number" is checked.
+- **Required fields** (Company, Status, Incident type, Substance, What happened category, Why it happened category, Activity, Province, Country, Significant as Yes/No, people evacuated as a whole number) are present in every row. Rejects: `MISSING_REQUIRED`.
+
+**Verified once, not enforced**
+
 - **Year** equals the Reported Date year in every row.
 - **Status and Closed Date** agree: the 32 blank Closed Dates are exactly the 17 "Initially Submitted" and 15 "Submitted" rows.
 - **Closed** is never before Reported.
-- **Latitude and Longitude** are all numeric, none positive, none outside the rough Canada box (this cannot separate Canada from the northern US).
+- **Coordinate range:** none positive, none outside the rough Canada box (this cannot separate Canada from the northern US).
 - **Volume:** no negatives or zeros; "Not Applicable" appears only where Release Type is "Not Applicable".
 - **Investigation Type and Emergency Level** map exactly 1:1.
 
