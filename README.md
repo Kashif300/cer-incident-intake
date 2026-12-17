@@ -67,6 +67,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+If PowerShell refuses to run the activation script, run `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process` and activate again. PostgreSQL must be running for steps 4 to 6.
+
 On macOS or Linux, activate with `source .venv/bin/activate`.
 
 **2. Create the user and databases** (in psql, as a superuser)
@@ -116,7 +118,7 @@ python -m pytest -v
 
 A deliberately corrupted copy of the real file (`scripts/make_dirty_file.py`) plants 8 known problems.
 
-1. Import the messy file: 2,030 rows load and 5 are rejected, each with a reason code.
+1. 1. Import the messy file: 2,030 rows load and 5 are rejected, each with a reason code. The messy file has 2,035 rows because one planted problem is an extra duplicate row.
 2. Import it again: nothing changes (same run id, same counts).
 3. Import the clean file: all 2,034 incidents are now loaded.
 
