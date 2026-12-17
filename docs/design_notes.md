@@ -85,3 +85,4 @@ The schema is a versioned migration, not a SQL file run by hand, so dev, test, C
 - **No backfill for unmodelled columns.** Adding one later means a migration plus a script that reads `stg_incident_raw`. That script does not exist yet.
 - **`migrations/env.py` hardcodes `localhost` and builds the URL as a plain string with the password inside.** `app/db.py` already does this correctly, and env.py should use it before the AWS deploy.
 - **Documented but not built:** problems 8 to 11 in `docs/data_problems.md`.
+- **`incident.substance` holds the text "Not Applicable" for incidents with no release.** The column is required and the source uses that word, so it loads as a normal value. Any report grouped by substance needs to exclude it.

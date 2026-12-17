@@ -92,7 +92,7 @@ No real row needs rejecting today. The reject rules that protect against future 
 <details>
 <summary>9. Related event number partly unresolved</summary>
 
-- **Evidence:** 388 non-blank; 214 match no Incident Number and 174 do.
+- **Evidence:** 388 non-blank; 214 match no Incident Number and 174 do. The dictionary says this field can refer to non-incident events, so non-matches are expected.
 - **Rule (planned):** store as free text. Do not use it as a foreign key.
 - **Examples:** INC2017-099, INC2017-114, INC2017-120.
 </details>
@@ -136,7 +136,7 @@ Every check below held on the real file. The ones under "Enforced" run on every 
 - **Year** equals the Reported Date year in every row.
 - **Status and Closed Date** agree: the 32 blank Closed Dates are exactly the 17 "Initially Submitted" and 15 "Submitted" rows.
 - **Closed** is never before Reported.
-- **Coordinate range:** none positive, none outside the rough Canada box (this cannot separate Canada from the northern US).
+- **Coordinate range:** latitudes run from 42.3 to 65.3 and longitudes from -126.9 to -61.6, all inside the rough Canada box. A box this wide cannot separate Canada from the northern US.
 - **Volume:** no negatives or zeros; "Not Applicable" appears only where Release Type is "Not Applicable".
 - **Investigation Type and Emergency Level** map exactly 1:1.
 
@@ -146,11 +146,21 @@ Pipe specifications (material, grade, wall thickness, pressures, depth of cover)
 
 ## To verify in the data dictionary
 
-- What "Reported Date" means (reported to the regulator?), given the 73-day case INC2023-109.
-- Which volume column is authoritative, and why the two agree wherever both are numeric.
-- "Incident Types" (16 values) versus "Incident type" (24 values).
-- "Substance" versus "Released substance type" versus "Substance carried".
-- Whether the "Over Pressure" variants are one category or several.
-- What a blank "Duration of interruption" means, and whether blank facility coordinates are by design.
-- Whether "Related NEB event number" points to incidents outside this dataset.
-- Units in "Pipeline outside diameter (NPS)": values such as 168.3, 762 and 914 look like millimetres, not NPS inches.
+## Checked against the data dictionary
+
+The CER data dictionary (`pipeline-incidents-data-dictionary.csv`) has 102 entries but is out of date: it still says "NEB", it cuts long descriptions off at 255 characters, and it has no entry for several columns this project reads (Approximate Volume Released (m3), Release Type, Substance, What happened category, Why it happened category, Incident Types). Where the dictionary is silent, the rules above rest on the data itself.
+
+**Answered**
+
+- **Reported Date** is "the date that the incident was first reported to the NEB" (now the CER). Reported before Discovered is therefore a real inconsistency, and flagging it is justified. The dictionary does not explain the 73-day case INC2023-109.
+- **Related NEB event number** can refer to other incidents, compliance verification activities, unauthorized activities or operations and maintenance notifications. That fits the 214 of 388 values that match no Incident Number, and confirms storing it as free text.
+- **Coordinates.** "Latitude" and "Longitude" are where the incident occurred; "Facility latitude" and "Facility longitude" are the facility's position. The importer uses the incident coordinates. The dictionary swaps the two descriptions, which is a typo in the dictionary.
+
+**Not settled by the dictionary**
+
+- **Which volume column is authoritative.** The dictionary describes only "Released volume (m3)", as the approximate volume released, and has no entry for "Approximate Volume Released (m3)". The rule "Approximate first, otherwise Released" is safe anyway, because the two never disagree where both are numeric.
+- **Incident type.** The data confirms the dictionary's "(s)": one incident can have several types, joined by commas in one value (for example "Fire, Release of Substance"). Splitting on commas would be wrong, because at least one category appears to contain commas in its own name ("Geo-technical, Hydro-technical or Environmental Activity that Threatens the Safe Operation of a Pipeline"). The dictionary's list of seven values is also out of date: it lacks that category and says "Serious Injury (NEB or TSB)" where the data says "Serious Injury (as defined in the OPR)". The importer stores the whole string unchanged. "Incident Types" (16 values) has no dictionary entry and the importer does not read it.
+- **Substance columns.** In the first eight rows, `Substance` equals `Released substance type` when a release happened (for example "Natural Gas - Sweet", "Sulphur") and is "Not Applicable" when nothing was released. `Substance carried` is a separate field (the pipeline's product) and is filled in only some rows. This differs from the dictionary, which describes "Released Substance Type" as a category. The importer stores `Substance` as given, so incidents with no release carry the text "Not Applicable"; reports should treat it as "none".
+- **Over Pressure variants.** The dictionary lists "over pressure" as a single condition and does not mention the two "Overpressure - ..." labels. They may be finer subdivisions of the same condition.
+- **Blank values.** The dictionary does not say what a blank "Duration of interruption of pipeline operations" or blank facility coordinates mean.
+- **Units in "Pipeline outside diameter (NPS)".** The dictionary says the size follows the Nominal Pipe Size standard and gives no units. The values look like millimetres: 168.3 is the outside diameter of NPS 6 pipe in millimetres.
