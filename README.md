@@ -21,6 +21,7 @@ Three public files from the Canada Energy Regulator:
 Both incident files are keyed by `Incident Number`. I chose the comprehensive file because it is the harder one: 102 columns, many partly blank, four date fields and about 20 category fields. That gives validation, NULL handling and reject reporting real work to do. The 16-column file has nothing to validate.
 
 The raw file is not committed (download it into `data/raw/`). A 10-row sample is committed in `tests/data/`.
+Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The data dictionary is out of date (it predates several columns the project reads), so the rules are checked against the data itself; see [docs/data_problems.md](docs/data_problems.md).
 
 ## How it works
 
